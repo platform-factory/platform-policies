@@ -8,38 +8,35 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
 )
+
 from evaluator.records import ROOT, VERSION, canonical, digest, loads, validate
 
 CONSUMERS = ("comparison/v1", "admission/v1")
 FILES = [
     "requirements.txt",
     "fixtures/orders/expected.json",
+    "release/reference-v1.json",
     *sorted(
         p.relative_to(ROOT).as_posix()
-        for pattern in ("schemas/v1/*.json", "evaluator/*.py")
+        for pattern in ("schemas/v1/*.json", "evaluator/*.py", "release/*.py")
         for p in ROOT.glob(pattern)
     ),
 ]
 
 
 def files():
-    return {name: (ROOT / name).read_text() for name in FILES}
+    return {name: (ROOT / name).read_bytes().decode("utf-8") for name in FILES}
 
 
-def check_reference(results):
-    expected = loads((ROOT / "fixtures/orders/expected.json").read_bytes())
-    if set(results) != set(expected) or any(
-        [result["decision"], result["reasons"][0]] != expected[key]
-        for key, result in results.items()
-    ):
-        raise ValueError("Reference test coverage mismatch")
-
-
-def assemble(policy, results, signer):
+def manifest(policy, results, code):
     validate("policy", policy)
-    check_reference(results)
-    code = files()
-    manifest = {
+    # The protected installation supplies the complete canonical suite commitments.
+    # An envelope cannot substitute its own baseline, even with a valid signature.
+    reference = loads(code["release/reference-v1.json"])
+    fingerprint = digest(results)
+    if reference.get(policy["revision"]) != fingerprint:
+        raise ValueError("Reference test coverage mismatch")
+    return {
         "format": 1,
         "trust": "disposable",
         "evaluator": VERSION,
@@ -49,12 +46,21 @@ def assemble(policy, results, signer):
         "revision": policy["revision"],
         "cases": 28,
         "suite": "orders-engine-reference-v1",
-        "results": digest(results),
+        "results": fingerprint,
         "files": {
             name: sha256(data.encode()).hexdigest() for name, data in code.items()
         },
     }
-    bundle = {"manifest": manifest, "files": code, "policy": policy, "tests": results}
+
+
+def assemble(policy, results, signer):
+    code = files()
+    bundle = {
+        "manifest": manifest(policy, results, code),
+        "files": code,
+        "policy": policy,
+        "tests": results,
+    }
     return {
         "bundle": bundle,
         "signature": b64encode(signer.sign(canonical(bundle))).decode(),
@@ -63,34 +69,29 @@ def assemble(policy, results, signer):
 
 def verify(envelope, key, pin, *, consumer, test=False):
     """Key and envelope digest must be independently pinned in the reader."""
-    if not test or digest(envelope) != pin:
+    if (
+        test is not True
+        or digest(envelope) != pin
+        or set(envelope) != {"bundle", "signature"}
+    ):
         raise ValueError("Untrusted package")
     bundle = envelope["bundle"]
     try:
         key.verify(b64decode(envelope["signature"], validate=True), canonical(bundle))
     except InvalidSignature as exc:
         raise ValueError("Signature mismatch") from exc
-    m, policy = bundle["manifest"], bundle["policy"]
-    check_reference(bundle["tests"])
+    if set(bundle) != {"manifest", "policy", "tests", "files"}:
+        raise ValueError("Unexpected bundle fields")
+    policy = bundle["policy"]
     local = files()
     if (
-        m["trust"] != "disposable"
-        or m["format"] != 1
-        or m["schemas"] != "v1"
-        or m["evaluator"] != VERSION
-        or consumer not in CONSUMERS
-        or consumer not in m["consumers"]
-        or m["policyDigest"] != digest(policy)
-        or m["revision"] != policy["revision"]
-        or m["results"] != digest(bundle["tests"])
-        or m["suite"] != "orders-engine-reference-v1"
-        or m["cases"] != 28
-        or len(bundle["tests"]) != 28
+        consumer not in CONSUMERS
         or bundle["files"] != local
-        or m["files"] != {k: sha256(v.encode()).hexdigest() for k, v in local.items()}
+        or canonical(bundle["manifest"])
+        != canonical(manifest(policy, bundle["tests"], local))
     ):
         raise ValueError("Incompatible package")
-    return validate("policy", policy)
+    return policy
 
 
 def replay(revision=None):

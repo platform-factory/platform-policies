@@ -16,7 +16,19 @@ def error(reason):
     return {"decision": "error", "reasons": [reason]}
 
 
-def evaluate(policy, request, evidence, *, pin, at, exception=None):
+def rescan_subject(target, proof, scan):
+    """Bind the new observation to the signed build without rewriting build history."""
+    return {
+        "purpose": "deployment-scan",
+        "target": target,
+        "build": proof["ref"],
+        "inventory": proof["inventoryDigest"],
+        "originalScan": proof["scanDigest"],
+        "scan": scan,
+    }
+
+
+def evaluate(policy, request, evidence, *, pin, at, exception=None, rescan_pin=None):
     try:
         validate("policy", policy)
     except (ValueError, TypeError, ValidationError):
@@ -29,7 +41,7 @@ def evaluate(policy, request, evidence, *, pin, at, exception=None):
         now = instant(at)
         if utc(now) != at or now.microsecond:
             raise ValueError
-        return _decide(policy, request, evidence, now, exception)
+        return _decide(policy, request, evidence, now, exception, rescan_pin)
     except (
         ValueError,
         TypeError,
@@ -41,7 +53,7 @@ def evaluate(policy, request, evidence, *, pin, at, exception=None):
         return error("invalid_records")
 
 
-def _decide(policy, request, evidence, now, exception):
+def _decide(policy, request, evidence, now, exception, rescan_pin):
     target = target_id(request, policy)
     env = request["environment"]
     rules = policy["environments"].get(env)
@@ -147,12 +159,19 @@ def _decide(policy, request, evidence, now, exception):
     if not scan or scan["status"] != "complete" or instant(scan["at"]) > now:
         holds.append("scan_unavailable")
     elif scan["digest"] != request["digest"] or (
-        proof and scan["scanDigest"] != proof["scanDigest"]
+        proof
+        and (
+            rescan_pin != digest(rescan_subject(target, proof, scan))
+            if rescan_pin is not None
+            else scan["scanDigest"] != proof["scanDigest"]
+        )
     ):
         denials.append("subject_mismatch")
     elif rules:
         # A stale scan can never grant eligibility. Preserve known obligations until
         # a fresh trusted scan demonstrates resolution on the exact digest.
+        if rescan_pin:
+            refs.append(rescan_pin[7:])
         if not fresh(scan["at"]):
             holds.append("scan_unavailable")
         seen = set()
@@ -200,7 +219,11 @@ def _decide(policy, request, evidence, now, exception):
             refs.append(grant["approvalRef"])
             if grant["target"] != target or not blocked.issubset(grant["findings"]):
                 denials.append("exception_scope_mismatch")
-            elif grant["id"] in evidence["revoked"] or now >= end:
+            # A newly blocked finding must not cancel an existing obligation.
+            applies = grant["target"] == target and blocked.intersection(
+                grant["findings"]
+            )
+            if applies and (grant["id"] in evidence["revoked"] or now >= end):
                 reason = (
                     "exception_revoked"
                     if grant["id"] in evidence["revoked"]
@@ -214,11 +237,12 @@ def _decide(policy, request, evidence, now, exception):
                         "eventId": digest([grant["id"], target, grant["expiresAt"]]),
                     }
                 )
-            elif now < start:
+            elif applies and now < start:
                 deadlines.append(start)
                 denials.append("exception_not_started")
-            else:
-                approvals.append(grant["approvalRef"])
+            elif applies:
+                if blocked.issubset(grant["findings"]):
+                    approvals.append(grant["approvalRef"])
                 deadlines.append(end)
 
     success = (

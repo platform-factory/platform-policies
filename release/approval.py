@@ -4,8 +4,9 @@ from base64 import b64decode
 from datetime import timedelta
 
 from cryptography.exceptions import InvalidSignature
-from evaluator.authority import authorized
-from evaluator.records import canonical, digest, instant
+
+from evaluator.authority import authorized, roster
+from evaluator.records import canonical, digest, instant, utc
 
 from .package import verify
 
@@ -24,12 +25,27 @@ def checked(receipt, key, purpose):
 
 
 def recent(body, at, max_seconds):
+    now, recorded = instant(at), instant(body["at"])
     if (
-        not timedelta()
-        <= instant(at) - instant(body["at"])
-        < timedelta(seconds=max_seconds)
+        type(max_seconds) is not int
+        or now.microsecond
+        or recorded.microsecond
+        or utc(now) != at
+        or utc(recorded) != body["at"]
+        or not timedelta() <= now - recorded < timedelta(seconds=max_seconds)
     ):
         raise ValueError("Review freshness")
+
+
+def distinct_keys(keys):
+    identities = [key.public_bytes_raw() for key in keys]
+    if len(set(identities)) != len(identities):
+        raise ValueError("Conflicting signing identities")
+
+
+def member(actor, group, groups):
+    members = groups.get(group)
+    return roster(members) and actor in members
 
 
 def reviewed_pin(
@@ -53,31 +69,26 @@ def reviewed_pin(
     policy = verify(envelope, key, pin, consumer="comparison/v1", test=test)
     if previous == pin:
         raise ValueError("No transition")
-    facts, runs, keys = {}, {}, {key.public_bytes_raw()}
+    distinct_keys([key, *directory.values(), *required.values()])
+    facts, runs = {}, {}
     for receipt in receipts:
         actor = receipt["body"]["actor"]
         public = directory[actor]
         body = checked(receipt, public, "policy-approval")
         recent(body, at, max_seconds)
-        if (
-            public.public_bytes_raw() in keys
-            or actor in facts
-            or (body["head"], body["pin"], body["previous"]) != (head, pin, previous)
+        if actor in facts or (body["head"], body["pin"], body["previous"]) != (
+            head,
+            pin,
+            previous,
         ):
             raise ValueError("Duplicate signer or wrong transition")
-        keys.add(public.public_bytes_raw())
         facts[actor] = (head, body["state"], "User")
     for receipt in checks:
         issuer = receipt["body"]["issuer"]
         check = checked(receipt, required[issuer], "policy-validation")
         recent(check, at, max_seconds)
-        if (
-            issuer in runs
-            or check["pin"] != pin
-            or required[issuer].public_bytes_raw() in keys
-        ):
+        if issuer in runs or check["pin"] != pin:
             raise ValueError("Validation identity or target mismatch")
-        keys.add(required[issuer].public_bytes_raw())
         runs[issuer] = (check["head"], check["conclusion"])
     if not authorized(head, authors, facts, teams, runs, set(required)):
         raise ValueError("Independent policy review and validation required")
@@ -95,20 +106,21 @@ def reviewed_pin(
 
 def release_reviews(receipts, directory, groups, *, target, head, at, max_seconds):
     """Only registered human keys and current group memberships are eligible."""
-    results, keys = [], set()
+    distinct_keys(directory.values())
+    results, actors = [], set()
     for receipt in receipts:
         actor = receipt["body"]["actor"]
         public = directory[actor]
         body = checked(receipt, public, "release-approval")
         recent(body, at, max_seconds)
         if (
-            public.public_bytes_raw() in keys
-            or actor not in groups.get(body["group"], ())
+            actor in actors
+            or not member(actor, body["group"], groups)
             or body["state"] != "APPROVED"
             or (body["target"], body["head"]) != (target, head)
         ):
             raise ValueError("Ineligible or mismatched release review")
-        keys.add(public.public_bytes_raw())
+        actors.add(actor)
         results.append(
             {
                 "actor": actor,
@@ -127,11 +139,12 @@ def verified_exception(receipt, directory, groups, *, policy):
     from evaluator.records import validate
 
     body = receipt["body"]
+    distinct_keys(directory.values())
     grant = validate("exception", body["grant"])
     checked(receipt, directory[grant["approver"]], "exception-approval")
     if (
         grant["group"] != policy["riskGroup"]
-        or grant["approver"] not in groups.get(grant["group"], ())
+        or not member(grant["approver"], grant["group"], groups)
         or body["policyDigest"] != digest(policy)
     ):
         raise ValueError("Wrong policy or designated risk owner")

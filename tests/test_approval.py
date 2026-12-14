@@ -2,11 +2,11 @@ import unittest
 from base64 import b64encode
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from evaluator.decision import evaluate
 from evaluator.records import canonical, digest
 from release.approval import release_reviews, reviewed_pin
 from release.package import assemble, replay
-
 from tests.test_cases import NOW, scenario
 
 
@@ -40,7 +40,8 @@ class ReviewTest(unittest.TestCase):
         policy = scenario(1)["policy"]
         key = self.keys["packager"]
         results = replay()
-        previous = digest(assemble(dict(policy, revision="previous"), results, key))
+        prior = dict(policy, revision="2026.11.example")
+        previous = digest(assemble(prior, replay(prior["revision"]), key))
         env = assemble(policy, results, key)
         pin = digest(env)
 
@@ -89,6 +90,14 @@ class ReviewTest(unittest.TestCase):
             {"receipts": [approval("security"), approval("platform", "0" * 40)]},
             {"receipts": [approval("security")] * 2},
             {"authors": {"platform"}},
+            {"directory": self.directory | {"contributor": self.directory["platform"]}},
+            {"directory": self.directory | {"contributor": key.public_key()}},
+            {
+                "directory": self.directory
+                | {"contributor": self.keys["checks"].public_key()}
+            },
+            {"max_seconds": True},
+            {"at": "2026-12-13T13:59:59.100Z"},
             {"previous": None},
             {"pin": previous},
             {"at": "2026-12-13T14:04:59Z"},
@@ -133,6 +142,8 @@ class ReviewTest(unittest.TestCase):
             self.assertEqual(evaluate(**args)["decision"], "allow")
             with self.assertRaises(ValueError):
                 read({})
+            with self.assertRaises(ValueError):
+                read(groups | {"orders-engineering": "another-peer"})
             receipts[0]["body"]["head"] = "a" * 40
             with self.assertRaises(ValueError):
                 read(groups)
@@ -155,6 +166,13 @@ class ReviewTest(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             verified_exception(receipt, self.directory, {}, policy=policy)
+        with self.assertRaises(ValueError):
+            verified_exception(
+                receipt,
+                self.directory,
+                {"risk-board": "security-office"},
+                policy=policy,
+            )
         receipt["body"]["grant"]["expiresAt"] = "2026-12-14T14:00:00Z"
         with self.assertRaises(ValueError):
             verified_exception(receipt, self.directory, groups, policy=policy)

@@ -7,6 +7,8 @@ class AuthorityTest(unittest.TestCase):
     def test_contribution_has_no_review_authority(self):
         self.assertTrue(can_propose("guest", {"guest"}))
         self.assertFalse(can_propose("guest", {"guest"}, {"platform"}))
+        self.assertFalse(can_propose("guest", {"guest"}, "other-guest"))
+        self.assertFalse(can_propose("guest", "other-guest"))
         sha = "a" * 40
         approvals = {p: (sha, "APPROVED", "User") for p in ("guest", "a", "b")}
         checks = {("offline", 1): (sha, "success")}
@@ -18,6 +20,10 @@ class AuthorityTest(unittest.TestCase):
             )
 
         self.assertTrue(allowed())
+        for invalid in ("a", {"a": True}):
+            teams["security"] = invalid
+            self.assertFalse(allowed())
+        teams["security"] = {"guest", "a"}
         for invalid in [
             ("b" * 40, "APPROVED", "User"),
             (sha, "APPROVED", "Bot"),

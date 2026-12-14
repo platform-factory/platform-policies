@@ -2,10 +2,10 @@ import unittest
 from base64 import b64encode
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from evaluator.records import digest
 from release.package import assemble, replay
 from release.snapshot import snapshot
-
 from tests.test_approval import signed
 from tests.test_cases import scenario
 
@@ -73,6 +73,10 @@ class InventoryTest(unittest.TestCase):
             {"readerKey": pub("build")},
             {"buildKey": pub("security")},
             {"maxAgeSeconds": 1},
+            {"maxAgeSeconds": True},
+            {"revoked": "exception-1"},
+            {"revoked": {"exception-1": True}},
+            {"groups": trust["groups"] | {"orders-engineering": "other-peer"}},
             {"test": False},
             {"target": "other"},
             {"observationPin": "old"},

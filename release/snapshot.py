@@ -3,6 +3,8 @@
 from base64 import b64decode
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+from evaluator.authority import roster
 from evaluator.decision import target_id
 from evaluator.records import digest, validate
 
@@ -28,6 +30,8 @@ def snapshot(packet, trust, at, *, consumer="comparison/v1"):
     )
     if digest(observation) != trust["observationPin"]:
         raise ValueError("Obsolete observation")
+    if type(trust["maxAgeSeconds"]) is not int:
+        raise ValueError("Invalid observation lifetime")
     max_age = min(trust["maxAgeSeconds"], policy["maxEvidenceSeconds"])
     recent(observation, at, max_age)
     request = validate("request", observation["request"])
@@ -58,6 +62,8 @@ def snapshot(packet, trust, at, *, consumer="comparison/v1"):
     if evidence["target"] != subject or evidence["observedAt"] != observation["at"]:
         raise ValueError("Inconsistent snapshot")
     # Always merge the current deny list, including during a package rollback.
+    if not roster(trust["revoked"]) or not isinstance(evidence["revoked"], list):
+        raise ValueError("Malformed revocation list")
     evidence["revoked"] = sorted(set(evidence["revoked"]) | set(trust["revoked"]))
     validate("evidence", evidence)
     return observation, {
