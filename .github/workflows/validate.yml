@@ -1,0 +1,16 @@
+name: validate
+on: [pull_request, merge_group]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Install validation dependencies
+        run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+      - name: Exercise offline contracts
+        run: .venv/bin/python -B -m unittest discover -s tests -v

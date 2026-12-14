@@ -1,0 +1,114 @@
+{
+  "T01": [
+    "allow",
+    "review_satisfied"
+  ],
+  "T02": [
+    "hold",
+    "release_review_required"
+  ],
+  "T03": [
+    "hold",
+    "release_review_required"
+  ],
+  "T04": [
+    "allow",
+    "additional_review_satisfied"
+  ],
+  "T05": [
+    "deny",
+    "independent_peer_missing"
+  ],
+  "T06": [
+    "deny",
+    "review_target_mismatch"
+  ],
+  "T07": [
+    "hold",
+    "owner_unresolved"
+  ],
+  "T08": [
+    "deny",
+    "repository_mismatch"
+  ],
+  "T09": [
+    "deny",
+    "environment_not_authorized"
+  ],
+  "T10": [
+    "hold",
+    "risk_unresolved"
+  ],
+  "T11": [
+    "error",
+    "invalid_policy_trust"
+  ],
+  "T12": [
+    "error",
+    "invalid_policy_schema"
+  ],
+  "T13": [
+    "deny",
+    "signature_required"
+  ],
+  "T14": [
+    "deny",
+    "builder_not_allowed"
+  ],
+  "T15": [
+    "deny",
+    "subject_mismatch"
+  ],
+  "T16": [
+    "hold",
+    "provenance_unavailable"
+  ],
+  "T17": [
+    "hold",
+    "scan_unavailable"
+  ],
+  "T18": [
+    "deny",
+    "threshold_exceeded"
+  ],
+  "T19": [
+    "allow",
+    "exception_active"
+  ],
+  "T20": [
+    "deny",
+    "exception_expired"
+  ],
+  "T21": [
+    "deny",
+    "exception_expired"
+  ],
+  "T22": [
+    "deny",
+    "exception_scope_mismatch"
+  ],
+  "T23": [
+    "deny",
+    "exception_invalid"
+  ],
+  "T24": [
+    "deny",
+    "exception_revoked"
+  ],
+  "T25": [
+    "deny",
+    "signature_required"
+  ],
+  "T26": [
+    "allow",
+    "correction_eligible"
+  ],
+  "T27": [
+    "deny",
+    "exception_expired"
+  ],
+  "T28": [
+    "allow",
+    "release_eligible"
+  ]
+}

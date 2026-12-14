@@ -1,0 +1,42 @@
+{
+  "apiVersion": "platform-factory/v1",
+  "kind": "ReleaseEvidence",
+  "actor": "engineer",
+  "authors": [
+    "engineer"
+  ],
+  "registration": null,
+  "observedAt": "2026-12-13T12:00:00Z",
+  "validUntil": "2026-12-14T12:00:00Z",
+  "target": "sha256:d163ea16e03e76b13f4285c56ccd7e835dd4fbdc002f14f225a967728c6bf624",
+  "risks": [],
+  "checks": [
+    {
+      "name": "render-and-refuse",
+      "outcome": "success",
+      "target": "sha256:d163ea16e03e76b13f4285c56ccd7e835dd4fbdc002f14f225a967728c6bf624",
+      "ref": "render-and-refuse"
+    },
+    {
+      "name": "registered-build",
+      "outcome": "success",
+      "target": "sha256:d163ea16e03e76b13f4285c56ccd7e835dd4fbdc002f14f225a967728c6bf624",
+      "ref": "registered-build"
+    }
+  ],
+  "reviews": [
+    {
+      "actor": "peer",
+      "group": "orders-engineering",
+      "human": true,
+      "target": "sha256:d163ea16e03e76b13f4285c56ccd7e835dd4fbdc002f14f225a967728c6bf624",
+      "at": "2026-12-13T12:00:00Z",
+      "ref": "review-1"
+    }
+  ],
+  "provenance": null,
+  "scan": null,
+  "revoked": [],
+  "previousDigest": null,
+  "ref": "snapshot-1"
+}
