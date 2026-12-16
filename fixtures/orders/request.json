@@ -1,0 +1,16 @@
+{
+  "apiVersion": "platform-factory/v1",
+  "kind": "ReleaseRequest",
+  "domain": "orders",
+  "workload": "hello-world",
+  "profile": "http",
+  "repositoryId": "10001",
+  "repository": "example/hello-world",
+  "environment": "production",
+  "source": "1111111111111111111111111111111111111111",
+  "image": "registry.example/approved/hello-world",
+  "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "overlay": "3333333333333333333333333333333333333333",
+  "rendered": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+  "change": "5555555555555555555555555555555555555555"
+}
