@@ -1,0 +1,16 @@
+{
+  "apiVersion": "platform-factory/v1",
+  "kind": "FindingException",
+  "id": "exception-1",
+  "target": "sha256:d163ea16e03e76b13f4285c56ccd7e835dd4fbdc002f14f225a967728c6bf624",
+  "findings": [
+    "EX-1"
+  ],
+  "justificationRef": "risk-1",
+  "approver": "security",
+  "group": "risk-board",
+  "approvalRef": "approval-1",
+  "approvedAt": "2026-12-13T12:00:00Z",
+  "startsAt": "2026-12-13T12:00:00Z",
+  "expiresAt": "2026-12-13T14:00:00Z"
+}

@@ -1,0 +1,32 @@
+apiVersion: platform-factory/v1
+kind: ReleasePolicy
+revision: "2026.12.example"
+builders:
+  - example/platform-workflows/.github/workflows/publish.yml@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+recipes:
+  - sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+additionalAuthorityWhen: [publicExposureIncreased, privilegedAccessExpanded, sharedChartChanged]
+releaseGroup: release-board
+riskGroup: risk-board
+checks: [render-and-refuse, registered-build]
+maxEvidenceSeconds: 86400
+exceptions:
+  permitted: true
+  maxSeconds: 604800
+  onExpiry: block-and-notify
+environments:
+  development:
+    peer: false
+    additionalAuthority: false
+    blockAt: 7
+    dueDays: 30
+  staging:
+    peer: true
+    additionalAuthority: false
+    blockAt: 7
+    dueDays: 14
+  production:
+    peer: true
+    additionalAuthority: false
+    blockAt: 7
+    dueDays: 7

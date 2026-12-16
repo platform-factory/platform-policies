@@ -1,0 +1,158 @@
+{
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "const": "platform-factory/v1"
+    },
+    "kind": {
+      "const": "ReleasePolicy"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "builders": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+/platform-workflows/[.]github/workflows/[a-zA-Z0-9_.-]+[.]ya?ml@[0-9a-f]{40}$(?![\\s\\S])",
+        "maxLength": 500
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 10000
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])",
+        "maxLength": 500
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 10000
+    },
+    "additionalAuthorityWhen": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "publicExposureIncreased",
+          "privilegedAccessExpanded",
+          "sharedChartChanged"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 0,
+      "maxItems": 10000
+    },
+    "releaseGroup": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "riskGroup": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$(?![\\s\\S])",
+        "maxLength": 500
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 10000
+    },
+    "maxEvidenceSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2592000
+    },
+    "exceptions": {
+      "type": "object",
+      "properties": {
+        "permitted": {
+          "type": "boolean"
+        },
+        "maxSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31536000
+        },
+        "onExpiry": {
+          "enum": [
+            "block-and-notify",
+            "auto-remediate",
+            "rollback",
+            "suspend"
+          ]
+        }
+      },
+      "required": [
+        "permitted",
+        "maxSeconds",
+        "onExpiry"
+      ],
+      "additionalProperties": false
+    },
+    "environments": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$(?![\\s\\S])",
+        "maxLength": 500
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "peer": {
+            "type": "boolean"
+          },
+          "additionalAuthority": {
+            "type": "boolean"
+          },
+          "blockAt": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "dueDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          }
+        },
+        "required": [
+          "peer",
+          "additionalAuthority",
+          "blockAt",
+          "dueDays"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "revision",
+    "builders",
+    "recipes",
+    "additionalAuthorityWhen",
+    "releaseGroup",
+    "riskGroup",
+    "checks",
+    "maxEvidenceSeconds",
+    "exceptions",
+    "environments"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:platform-factory:v1:policy"
+}

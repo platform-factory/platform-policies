@@ -1,0 +1,21 @@
+{
+  "version": "platform-factory/operations/v1",
+  "identityEvidenceOwner": "enterprise-identity-administration",
+  "directoryMaxAgeSeconds": 120,
+  "targets": [
+    {
+      "environment": "production", "domain": "orders", "ownerGroup": "orders-engineering",
+      "runtimeGroup": "orders-operators", "approvalGroup": "operations-reviewers",
+      "actions": ["observe", "restart", "scale", "rollback", "execute", "read", "seal", "rotate", "retire"],
+      "maxElevationSeconds": 900, "minReplicas": 1, "maxReplicas": 3,
+      "standingReads": false
+    },
+    {
+      "environment": "production", "domain": "returns", "ownerGroup": "returns-engineering",
+      "runtimeGroup": "returns-operators", "approvalGroup": "operations-reviewers",
+      "actions": ["observe", "restart", "scale", "rollback", "execute", "read", "seal", "rotate", "retire"],
+      "maxElevationSeconds": 900, "minReplicas": 1, "maxReplicas": 3,
+      "standingReads": false
+    }
+  ]
+}

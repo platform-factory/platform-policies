@@ -1,0 +1,93 @@
+{
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "const": "platform-factory/v1"
+    },
+    "kind": {
+      "const": "ReleaseRequest"
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "workload": {
+      "type": "string",
+      "pattern": "^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "profile": {
+      "enum": [
+        "http",
+        "worker",
+        "job",
+        "cronjob"
+      ]
+    },
+    "repositoryId": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "image": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+(?:/[a-z0-9_.-]+)+$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "overlay": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "rendered": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$(?![\\s\\S])",
+      "maxLength": 500
+    },
+    "change": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$(?![\\s\\S])",
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "domain",
+    "workload",
+    "profile",
+    "repositoryId",
+    "repository",
+    "environment",
+    "source",
+    "image",
+    "digest",
+    "overlay",
+    "rendered",
+    "change"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:platform-factory:v1:request"
+}

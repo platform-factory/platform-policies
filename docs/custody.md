@@ -1,0 +1,12 @@
+# Bootstrap custody
+
+1. The enterprise security custodian records a first public key fingerprint, issuer, approved distribution location, release process and recovery contact outside the proposed Git tree. A separate platform custodian verifies the fingerprint and the bootstrap evaluator from a clean checkout. Neither imports a trust root from the proposed bundle.
+2. Replace the illustrative CODEOWNERS teams with existing authorized teams. Before enabling writes, export the effective branch rules including bypasses. Require a current branch, dismissal on changes, owner review and the validation and independent authority checks from trusted issuers. Protect every path, including the ownership file. CODEOWNERS alone cannot require both teams. Test against a disposable installation and retain head, review IDs, distinct human identities, check receipts and protection readback in security custody.
+3. Security and platform each approve the same final policy and implementation. The security release operator signs independently of PR runners. A different reviewed consumer change pins the digest and key. Start in comparison mode. Keep the previous verified compatible pin and its receipts. Test rollback with current revocations and time. Rotate by approving the replacement independently, comparing consumers and withdrawing the old key. A compromised key must be revoked before reuse.
+4. Without independent custody or a verified receipt, leave trusted publication disabled. No operational teams or keys are configured in this example.
+
+## Trial of the transition
+
+The local release.approval reader verifies independent Ed25519 receipts. A policy review covers the final commit, previous pin and new package digest. The validation issuer must sign the same candidate and remain separate from the package signer and reviewers. Use a protected active human key directory with revoked entries removed. Use current team membership, final effective review states, the complete authorship list and a trusted clock. Consume the transition only while the previous pin still matches protected state. The demonstration performs no live activation.
+
+For release approvals, verify final-head human receipts with release_reviews, supplying only groups resolved from the approved registration and designated authority mapping. The reader rejects an altered signature, wrong group, duplicate key or stale review. The evaluator checks separation from the actor and other reviewers. Current directory and human proofing remain enterprise responsibilities.

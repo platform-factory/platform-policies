@@ -1,0 +1,6 @@
+# Notification only. Both groups must pass the separate base-revision check.
+* @platform-factory/platform @platform-factory/security
+/.github/ @platform-factory/security @platform-factory/platform
+/policies/ @platform-factory/security @platform-factory/platform
+/evaluator/ @platform-factory/platform @platform-factory/security
+/release/ @platform-factory/security @platform-factory/platform
