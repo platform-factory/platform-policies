@@ -6,7 +6,8 @@ Use Python 3.11 or newer. Run the commands from this directory.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
+.venv/bin/python -m pip check
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
