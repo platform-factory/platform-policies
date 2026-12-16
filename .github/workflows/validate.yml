@@ -11,6 +11,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Install validation dependencies
-        run: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
+          .venv/bin/python -m pip check
       - name: Exercise offline contracts
         run: .venv/bin/python -B -m unittest discover -s tests -v
