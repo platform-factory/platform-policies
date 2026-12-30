@@ -1,5 +1,7 @@
 # Platform policies
 
+> **Not in use.** Platform Factory [archived this policy engine](https://github.com/platform-factory/platform-factory/blob/main/docs/production-controls.md) in December 2026. The current design does not run it, and the description below is from before that.
+
 This offline reference answers whether a registered team can release an exact image and rendered configuration. The first consumer is the read-only platform-config fleet comparison. No repository push, signing credential or live access is needed.
 
 Use Python 3.11 or newer. Run the commands from this directory.
